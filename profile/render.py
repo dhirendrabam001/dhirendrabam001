@@ -71,7 +71,7 @@ CONFIG: Dict[str, Any] = {
         },
     ],
     "roles": [
-        "Junior Full-Stack Developer",
+        "Full-Stack Developer",
         "MERN Stack Developer",
         "React.js Developer",
         "Node.js Backend Developer",
