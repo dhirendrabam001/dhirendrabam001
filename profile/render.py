@@ -143,42 +143,46 @@ CONFIG: Dict[str, Any] = {
         "react", "nodedotjs", "mongodb", "express",
         "javascript", "typescript", "tailwindcss", "git",
     ],
-    "competitive_programming": [
+    "profile_highlights": [
         {
-            "file": "leetcode.svg",
-            "name": "LeetCode",
-            "icon": "leetcode",
+            "file": "highlight-mern.svg",
+            "name": "MERN Stack",
+            "subtitle": "Primary Full-Stack Engineering",
+            "icon": "react",
             "color": "#FF8A3D",
-            "username": "",
-            "url": "",
-            "metric_label": "Problems Solved",
+            "headline": "React · Node · Express · MongoDB",
+            "badge": "CORE STACK",
+            "progress": 1.0,
         },
         {
-            "file": "codechef.svg",
-            "name": "CodeChef",
-            "icon": "codechef",
+            "file": "highlight-bsc.svg",
+            "name": "BSc in IT",
+            "subtitle": "Chandigarh Vidya Jyoti Eduversity",
+            "icon": "github",
             "color": "#FF9EB1",
-            "username": "",
-            "url": "",
-            "metric_label": "Rating",
+            "headline": "Bachelor of Science in IT",
+            "badge": "CLASS OF 2026",
+            "progress": 1.0,
         },
         {
-            "file": "geeksforgeeks.svg",
-            "name": "GeeksforGeeks",
-            "icon": "geeksforgeeks",
+            "file": "highlight-diploma.svg",
+            "name": "Diploma · CE",
+            "subtitle": "Nepal Polytechnic Institute, Chitwan",
+            "icon": "nodedotjs",
             "color": "#8FD694",
-            "username": "",
-            "url": "",
-            "metric_label": "Problems Solved",
+            "headline": "Computer Engineering Foundation",
+            "badge": "CLASS OF 2022",
+            "progress": 1.0,
         },
         {
-            "file": "hackerrank.svg",
-            "name": "HackerRank",
-            "icon": "hackerrank",
+            "file": "highlight-learning.svg",
+            "name": "Currently Learning",
+            "subtitle": "Next-Level Engineering Focus",
+            "icon": "typescript",
             "color": "#FFD45C",
-            "username": "",
-            "url": "",
-            "metric_label": "Badges",
+            "headline": "TypeScript · Next.js · System Design",
+            "badge": "IN PROGRESS",
+            "progress": 0.68,
         },
     ],
     "projects": [
@@ -1972,17 +1976,18 @@ def render_achievements(data: Dict[str, Any]) -> None:
 # ==============================================================================
 
 def render_competitive_cards() -> None:
+    """Render 4 solid-colour profile highlight cards (MERN stack, Education, Focus)."""
     W, H = 630, 195
-    for idx, cp in enumerate(CONFIG["competitive_programming"]):
-        col = cp["color"]
-        configured = bool(cp.get("username"))
-        status_text = cp["username"] if configured else "Profile not configured"
-        metric_text = cp["metric_label"]
-        prog_w = 0.0 if not configured else 0.55
+    for idx, card in enumerate(CONFIG["profile_highlights"]):
+        col = card["color"]
+        headline = card["headline"]
+        subtitle = card["subtitle"]
+        badge = card["badge"]
+        prog_w = max(0.0, min(1.0, float(card.get("progress", 1.0))))
 
         defs = f"""
-        <clipPath id="cpClip"><rect x="0" y="0" width="{W}" height="{H}" rx="18"/></clipPath>
-        <linearGradient id="shine" x1="0%" y1="0%" x2="100%" y2="0%">
+        <clipPath id="hlClip{idx}"><rect x="0" y="0" width="{W}" height="{H}" rx="18"/></clipPath>
+        <linearGradient id="shine{idx}" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
           <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.32"/>
           <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
@@ -1992,29 +1997,29 @@ def render_competitive_cards() -> None:
         .sw{{animation:shineMove 5.5s ease-in-out infinite {idx * 0.7:.1f}s;}}
         @keyframes shineMove{{0%,60%{{transform:translateX(-220px);}}90%,100%{{transform:translateX({W + 160}px);}}}}
         """
-        watermark = render_icon(cp["icon"], W - 180, 12, 165, DARK_TEXT, opacity=0.10)
+        watermark = render_icon(card["icon"], W - 180, 12, 165, DARK_TEXT, opacity=0.10)
         body = f"""
-        <g clip-path="url(#cpClip)">
+        <g clip-path="url(#hlClip{idx})">
           {watermark}
           <rect x="28" y="28" width="46" height="46" rx="12" fill="{DARK_TEXT}" fill-opacity="0.12"/>
-          {render_icon(cp["icon"], 39, 39, 24, DARK_TEXT)}
-          <text x="90" y="50" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="26" fill="{DARK_TEXT}">{esc(cp["name"])}</text>
-          <text x="90" y="72" font-family="Fragment Mono, monospace" font-size="12" fill="{DARK_TEXT}" opacity="0.72">{esc(metric_text)}</text>
-          <text x="32" y="128" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="20" fill="{DARK_TEXT}">{esc(status_text)}</text>
-          <text x="{W - 32}" y="128" text-anchor="end" font-family="Fragment Mono, monospace" font-size="11.5" fill="{DARK_TEXT}" opacity="0.75">{"CONNECTED" if configured else "NOT CONNECTED"}</text>
+          {render_icon(card["icon"], 39, 39, 24, DARK_TEXT)}
+          <text x="90" y="50" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="26" fill="{DARK_TEXT}">{esc(card["name"])}</text>
+          <text x="90" y="72" font-family="Fragment Mono, monospace" font-size="12" fill="{DARK_TEXT}" opacity="0.72">{esc(subtitle)}</text>
+          <text x="32" y="128" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="20" fill="{DARK_TEXT}">{esc(headline)}</text>
+          <text x="{W - 32}" y="128" text-anchor="end" font-family="Fragment Mono, monospace" font-size="11.5" fill="{DARK_TEXT}" opacity="0.78">{esc(badge)}</text>
           <rect x="32" y="150" width="{W - 64}" height="8" rx="4" fill="{DARK_TEXT}" fill-opacity="0.16"/>
-          <rect x="32" y="150" width="{max(0, (W - 64) * prog_w):.1f}" height="8" rx="4" fill="{DARK_TEXT}"/>
-          <rect class="sw" x="-160" y="0" width="120" height="{H}" fill="url(#shine)" transform="skewX(-20)"/>
+          <rect x="32" y="150" width="{(W - 64) * prog_w:.1f}" height="8" rx="4" fill="{DARK_TEXT}"/>
+          <rect class="sw" x="-160" y="0" width="120" height="{H}" fill="url(#shine{idx})" transform="skewX(-20)"/>
         </g>
         """
-        used = f"{cp['name']} {metric_text} {status_text} CONNECTED NOT CONNECTED"
+        used = f"{card['name']} {subtitle} {headline} {badge}"
         svg = build_svg(
             W, H, defs, css, body, used,
             [("Bricolage Grotesque", 700), ("Bricolage Grotesque", 800), ("Fragment Mono", 400)],
-            f"{cp['name']} — Competitive Programming",
+            f"{card['name']} — {headline}",
             border=False, bg=col,
         )
-        write_card(cp["file"], svg)
+        write_card(card["file"], svg)
 
 
 # ==============================================================================

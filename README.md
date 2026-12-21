@@ -52,12 +52,12 @@
 
 <br /><br />
 
-<!-- (10) Competitive Programming -->
-<img src="profile/cards/leetcode.svg" width="49%" alt="LeetCode" />
-<img src="profile/cards/codechef.svg" width="49%" alt="CodeChef" />
+<!-- (10) Profile Highlights (Stack, Education & Learning Focus) -->
+<img src="profile/cards/highlight-mern.svg" width="49%" alt="MERN Stack" />
+<img src="profile/cards/highlight-bsc.svg" width="49%" alt="BSc in IT" />
 <br />
-<img src="profile/cards/geeksforgeeks.svg" width="49%" alt="GeeksforGeeks" />
-<img src="profile/cards/hackerrank.svg" width="49%" alt="HackerRank" />
+<img src="profile/cards/highlight-diploma.svg" width="49%" alt="Diploma in Computer Engineering" />
+<img src="profile/cards/highlight-learning.svg" width="49%" alt="Currently Learning" />
 
 <br /><br />
 
