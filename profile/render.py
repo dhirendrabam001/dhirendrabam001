@@ -77,7 +77,7 @@ CONFIG: Dict[str, Any] = {
         "Node.js Backend Developer",
     ],
     "about_chat": [
-        ("Who are you?", "I'm Dhirendra Bam, a Junior Full-Stack Developer from Kathmandu, Nepal."),
+        ("Who are you?", "I'm Dhirendra Bam, a Full-Stack Developer from Kathmandu, Nepal."),
         ("What is your primary tech stack?", "MERN Stack — MongoDB, Express.js, React.js and Node.js."),
         ("What do you build?", "Full-stack apps, REST APIs, dashboards and authentication systems."),
         ("What about your education & focus?", "BSc IT (2026) & Diploma in Computer Eng. (2022) — learning TypeScript, Next.js & system design."),
@@ -1042,6 +1042,10 @@ def render_header(data: Dict[str, Any], avatar_uri: str, tiles: List[Tuple[int, 
     .real-photo{{animation:photoCycle 14s ease-in-out infinite;}}
     .scan-bar{{animation:scanSweep 14s ease-in-out infinite;}}
     .cursor{{animation:blink 1s steps(1) infinite;}}
+    .breath{{transform-origin:{cx}px {cy}px;animation:breathGlow 6s ease-in-out infinite;}}
+    .beacon{{transform-origin:15px 14px;animation:beaconPing 2s ease-out infinite;}}
+    @keyframes breathGlow{{0%,100%{{transform:scale(0.95);opacity:0.05;}}50%{{transform:scale(1.12);opacity:0.12;}}}}
+    @keyframes beaconPing{{0%{{transform:scale(1);opacity:0.9;}}100%{{transform:scale(2.5);opacity:0;}}}}
     .role{{opacity:0;}}
     .r0{{opacity:1;animation:roleShow0 12s infinite;}}
     .r1{{animation:roleShow 12s infinite 3s;}}
@@ -1083,13 +1087,22 @@ def render_header(data: Dict[str, Any], avatar_uri: str, tiles: List[Tuple[int, 
     status_bubble = (
         f'<g transform="translate({cx + 66},{cy + 62})">'
         f'<rect x="0" y="0" width="96" height="28" rx="14" fill="{BG_ELEV}" stroke="{BORDER}" stroke-width="1"/>'
+        f'<circle class="beacon" cx="15" cy="14" r="4.5" fill="none" stroke="{SAGE}" stroke-width="1.5"/>'
         f'<circle cx="15" cy="14" r="4.5" fill="{SAGE}"/>'
         f'<text x="27" y="18" font-family="Fragment Mono, monospace" font-size="11" fill="{TEXT}">Open</text>'
         f'</g>'
     )
 
+    # Subtle ambient background dot matrix on right side for depth
+    dots_bg = []
+    for gx in range(440, W - 20, 44):
+        for gy in range(28, H - 20, 44):
+            dots_bg.append(f'<circle cx="{gx}" cy="{gy}" r="1.2" fill="{BORDER}" opacity="0.55"/>')
+
     body = f"""
     <rect x="0" y="0" width="{W}" height="{H}" rx="18" fill="url(#hdrGlow)" clip-path="url(#hdrClip)"/>
+    <g clip-path="url(#hdrClip)">{''.join(dots_bg)}</g>
+    <circle class="breath" cx="{cx}" cy="{cy}" r="158" fill="{TANGERINE}" opacity="0.06"/>
     <!-- Orbit dashed circle & logos -->
     <circle cx="{cx}" cy="{cy}" r="{orbit_r}" fill="none" stroke="{BORDER}" stroke-width="1.2" stroke-dasharray="5 6"/>
     <g class="orbit">{''.join(orbit_items)}</g>
@@ -1145,47 +1158,49 @@ def render_about(avatar_uri: str) -> None:
 
     pairs = CONFIG["about_chat"]
     msg_idx = 0
-    total_loop = 22.0
+    total_loop = 18.0
+    timestamps = ["just now", "just now", "1m ago", "1m ago", "2m ago", "2m ago", "now", "now"]
 
     for q, a in pairs:
         for is_me, text in ((False, q), (True, a)):
-            all_text += text + " "
-            max_bw = 620
+            all_text += text + " " + timestamps[msg_idx] + " "
+            max_bw = 640
             lines = wrap_text(text, "Bricolage Grotesque", 500, 16, max_bw - 38)
             tw = max(measure_text(ln, "Bricolage Grotesque", 500, 16) for ln in lines)
-            bw = max(140, tw + 40)
+            bw = max(160, tw + 44)
             bh = len(lines) * 24 + 22
             bx = (W - pad - bw) if is_me else pad
             bg = TANGERINE if is_me else "#1E2025"
             fg = DARK_TEXT if is_me else TEXT
             stroke = "" if is_me else f'stroke="{BORDER}" stroke-width="1"'
-            start_pct = (msg_idx * 2.3) / total_loop * 100.0
-            dot_start = max(0.0, start_pct - 4.0)
-            msg_show = start_pct
+            # Show first 4 bubbles (2 Q&A pairs) immediately so card feels rich at t=0
             if not STATIC:
-                if msg_idx <= 1:
-                    # Keep first Q&A immediately readable at t=0, then loop cleanly
+                if msg_idx <= 3:
                     css_rules.append(
-                        f"@keyframes msg{msg_idx}{{0%,90%{{opacity:1;transform:translateY(0);}}"
-                        f"96%,99%{{opacity:0;transform:translateY(4px);}}100%{{opacity:1;transform:translateY(0);}}}}"
+                        f"@keyframes msg{msg_idx}{{0%,92%{{opacity:1;transform:translateY(0);}}"
+                        f"97%,99%{{opacity:0;transform:translateY(4px);}}100%{{opacity:1;transform:translateY(0);}}}}"
                         f".m{msg_idx}{{animation:msg{msg_idx} {total_loop:.0f}s ease-out infinite;}}"
                         f".d{msg_idx}{{opacity:0;}}"
                     )
                 else:
+                    msg_show = ((msg_idx - 3) * 10.0)
+                    dot_start = max(0.0, msg_show - 8.0)
                     css_rules.append(
                         f"@keyframes msg{msg_idx}{{0%,{msg_show:.1f}%{{opacity:0;transform:translateY(8px);}}"
-                        f"{min(96, msg_show + 2.5):.1f}%,92%{{opacity:1;transform:translateY(0);}}98%,100%{{opacity:0;}}}}"
+                        f"{min(92, msg_show + 4.0):.1f}%,92%{{opacity:1;transform:translateY(0);}}98%,100%{{opacity:0;}}}}"
                         f".m{msg_idx}{{animation:msg{msg_idx} {total_loop:.0f}s ease-out infinite;}}"
                         f"@keyframes dot{msg_idx}{{0%,{dot_start:.1f}%{{opacity:0;}}"
-                        f"{dot_start + 1:.1f}%,{max(dot_start + 1.5, msg_show - 0.5):.1f}%{{opacity:1;}}"
+                        f"{dot_start + 1:.1f}%,{max(dot_start + 2.0, msg_show - 0.5):.1f}%{{opacity:1;}}"
                         f"{msg_show:.1f}%,100%{{opacity:0;}}}}"
                         f".d{msg_idx}{{animation:dot{msg_idx} {total_loop:.0f}s linear infinite;}}"
                     )
+            ts_x = (bx - 10) if is_me else (bx + bw + 10)
+            ts_anchor = "end" if is_me else "start"
             text_els = "".join(
-                f'<text x="{bx + 20:.1f}" y="{y + 29 + li * 24}" font-family="Bricolage Grotesque, sans-serif" '
+                f'<text x="{bx + 22:.1f}" y="{y + 29 + li * 24}" font-family="Bricolage Grotesque, sans-serif" '
                 f'font-weight="500" font-size="16" fill="{fg}">{esc(ln)}</text>'
                 for li, ln in enumerate(lines)
-            )
+            ) + f'<text x="{ts_x:.1f}" y="{y + bh - 8}" text-anchor="{ts_anchor}" font-family="Fragment Mono, monospace" font-size="10" fill="{MUTED}" opacity="0.65">{timestamps[msg_idx]}</text>'
             typing_x = bx + (bw - 56 if is_me else 0)
             dots = (
                 f'<g class="d{msg_idx}" opacity="0">'
@@ -1204,7 +1219,7 @@ def render_about(avatar_uri: str) -> None:
                 f'{text_els}'
                 f'</g>'
             )
-            y += bh + 16
+            y += bh + 15
             msg_idx += 1
 
     # Resize height tightly if needed
@@ -1278,15 +1293,17 @@ def render_tech_stack() -> None:
             f'<text x="{cx}" y="128" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="13" fill="{col}" letter-spacing="2">{esc(ring["title"])}</text>'
             f'<text x="{cx}" y="514" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="11" fill="{MUTED}">12 tools</text>'
         )
-        # Back and front elliptical guide arcs
+        # Back and front elliptical guide arcs + ambient spotlight
         guides.append(
+            f'<ellipse cx="{cx}" cy="{cy + 42}" rx="{rx_val * 0.85:.0f}" ry="28" fill="{col}" fill-opacity="0.06"/>'
             f'<ellipse cx="{cx}" cy="{cy}" rx="{rx_val}" ry="{ry_val}" fill="none" stroke="{BORDER}" stroke-width="1.4" stroke-dasharray="4 6"/>'
-            f'<ellipse cx="{cx}" cy="{cy}" rx="{rx_val * 0.52:.0f}" ry="{ry_val * 0.52:.0f}" fill="none" stroke="{col}" stroke-opacity="0.18" stroke-width="1"/>'
+            f'<ellipse cx="{cx}" cy="{cy}" rx="{rx_val * 0.56:.0f}" ry="{ry_val * 0.56:.0f}" fill="none" stroke="{col}" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="8 6"/>'
         )
-        # Center glowing hub dot
+        # Center glowing hub core
         guides.append(
-            f'<circle cx="{cx}" cy="{cy}" r="16" fill="{BG_ELEV}" stroke="{col}" stroke-opacity="0.55" stroke-width="1.5"/>'
-            f'<circle cx="{cx}" cy="{cy}" r="5" fill="{col}"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="24" fill="{col}" fill-opacity="0.08"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="16" fill="{BG_ELEV}" stroke="{col}" stroke-opacity="0.72" stroke-width="1.6"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="5.5" fill="{col}"/>'
         )
 
         items = ring["items"]
@@ -1525,11 +1542,15 @@ def render_languages(data: Dict[str, Any]) -> None:
         walls.append(f'<path class="{cls}" d="{wall_d}" fill="{shade_hex(col, 0.62)}"/>')
         tops.append(f'<path class="{cls}" d="{path_top}" fill="{col}" stroke="{BG}" stroke-width="1.2"/>')
 
-        ly = 114 + i * 42
+        ly = 110 + i * 44
+        bar_max = 198
+        bar_fill = max(8, bar_max * (lang["pct"] / 100.0))
         legend.append(
-            f'<rect x="382" y="{ly}" width="14" height="14" rx="4" fill="{col}"/>'
-            f'<text x="406" y="{ly + 12}" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="15" fill="{TEXT}">{esc(lang["name"])}</text>'
-            f'<text x="{W - 36}" y="{ly + 12}" text-anchor="end" font-family="Fragment Mono, monospace" font-size="13" fill="{MUTED}">{lang["pct"]:.1f}%</text>'
+            f'<rect x="382" y="{ly}" width="12" height="12" rx="3.5" fill="{col}"/>'
+            f'<text x="404" y="{ly + 11}" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="14.5" fill="{TEXT}">{esc(lang["name"])}</text>'
+            f'<text x="{W - 36}" y="{ly + 11}" text-anchor="end" font-family="Fragment Mono, monospace" font-size="12.5" fill="{MUTED}">{lang["pct"]:.1f}%</text>'
+            f'<rect x="382" y="{ly + 20}" width="{bar_max}" height="4" rx="2" fill="#1E2026"/>'
+            f'<rect x="382" y="{ly + 20}" width="{bar_fill:.1f}" height="4" rx="2" fill="{col}"/>'
         )
 
     css = """
@@ -1575,6 +1596,10 @@ def render_streak(data: Dict[str, Any]) -> None:
 
     css = f"""
     .flame{{transform-origin:640px 84px;animation:flicker 1.4s ease-in-out infinite;}}
+    .spark1{{animation:sparkRise 2.2s ease-out infinite;}}
+    .spark2{{animation:sparkRise 2.6s ease-out infinite 0.7s;}}
+    .spark3{{animation:sparkRise 2.0s ease-out infinite 1.3s;}}
+    @keyframes sparkRise{{0%{{transform:translateY(0) scale(1);opacity:0.95;}}100%{{transform:translateY(-28px) scale(0.2);opacity:0;}}}}
     @keyframes flicker{{
       0%,100%{{transform:scale(1) rotate(0deg);}}
       35%{{transform:scale(1.08,0.95) rotate(-3deg);}}
@@ -1584,16 +1609,21 @@ def render_streak(data: Dict[str, Any]) -> None:
     @keyframes ringDraw{{from{{stroke-dashoffset:{circum:.1f};}}to{{stroke-dashoffset:{circum - dash:.1f};}}}}
     """
     used = f"TOTAL CONTRIBUTIONS {total:,} {total_range} CURRENT STREAK {cur} {cur_range} LONGEST STREAK {best} {best_range} days"
+    defs = f'<radialGradient id="streakGlow" cx="50%" cy="48%" r="28%"><stop offset="0%" stop-color="{TANGERINE}" stop-opacity="0.18"/><stop offset="100%" stop-color="{BG}" stop-opacity="0"/></radialGradient>'
     body = f"""
+    <circle cx="640" cy="116" r="120" fill="url(#streakGlow)"/>
     <!-- Left: Total Contributions -->
     <text x="230" y="76" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="12" fill="{MUTED}" letter-spacing="1.5">TOTAL CONTRIBUTIONS</text>
     <text x="230" y="138" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="58" fill="{TEXT}">{total:,}</text>
     <text x="230" y="176" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="12" fill="{SAGE}">{esc(total_range)}</text>
     <line x1="436" y1="42" x2="436" y2="198" stroke="{BORDER}" stroke-width="1"/>
-    <!-- Center: Current Streak + Flame + Ring -->
+    <!-- Center: Current Streak + Flame + Sparks + Ring -->
     <circle cx="640" cy="116" r="{ring_r}" fill="none" stroke="{BORDER}" stroke-width="8"/>
     <circle class="ring-prog" cx="640" cy="116" r="{ring_r}" fill="none" stroke="{TANGERINE}" stroke-width="8" stroke-linecap="round"
             stroke-dasharray="{circum:.1f}" stroke-dashoffset="{circum - dash:.1f}" transform="rotate(-90 640 116)"/>
+    <circle class="spark1" cx="630" cy="64" r="2.5" fill="{BUTTER}"/>
+    <circle class="spark2" cx="650" cy="66" r="2.0" fill="{TANGERINE}"/>
+    <circle class="spark3" cx="640" cy="58" r="2.2" fill="{BUTTER}"/>
     <g class="flame">
       <path d="M640 58 C652 72, 658 80, 654 92 C650 100, 644 102, 640 102 C636 102, 630 100, 626 92 C622 80, 630 70, 640 58 Z" fill="{TANGERINE}"/>
       <path d="M640 70 C646 78, 649 83, 647 91 C645 96, 642 97, 640 97 C638 97, 635 96, 633 91 C631 83, 635 77, 640 70 Z" fill="{BUTTER}"/>
@@ -1607,7 +1637,7 @@ def render_streak(data: Dict[str, Any]) -> None:
     <text x="1050" y="176" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="12" fill="{MUTED}">{esc(best_range)}</text>
     """
     svg = build_svg(
-        W, H, "", css, body, used,
+        W, H, defs, css, body, used,
         [("Bricolage Grotesque", 800), ("Fragment Mono", 400)],
         "Contribution Streak",
     )
@@ -1817,11 +1847,11 @@ def render_contribution_activity(data: Dict[str, Any]) -> None:
     </linearGradient>
     """
     rider = (
-        f'<circle r="6" fill="{TEXT}" stroke="{TANGERINE}" stroke-width="2.5">'
-        f'<animateMotion dur="7s" repeatCount="indefinite" path="{ridge_d}"/>'
-        f'</circle>'
+        f'<g><animateMotion dur="7s" repeatCount="indefinite" path="{ridge_d}"/>'
+        f'<circle r="13" fill="{TANGERINE}" fill-opacity="0.28"/>'
+        f'<circle r="6" fill="{TEXT}" stroke="{TANGERINE}" stroke-width="2.5"/></g>'
         if not STATIC
-        else f'<circle cx="{px_pk:.1f}" cy="{py_pk:.1f}" r="6" fill="{TEXT}" stroke="{TANGERINE}" stroke-width="2.5"/>'
+        else f'<circle cx="{px_pk:.1f}" cy="{py_pk:.1f}" r="13" fill="{TANGERINE}" fill-opacity="0.28"/><circle cx="{px_pk:.1f}" cy="{py_pk:.1f}" r="6" fill="{TEXT}" stroke="{TANGERINE}" stroke-width="2.5"/>'
     )
     body = f"""
     <text x="36" y="48" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="24" fill="{TEXT}">Contribution Activity</text>
@@ -2057,10 +2087,10 @@ def render_competitive_cards() -> None:
 def render_project_cards(data: Dict[str, Any]) -> None:
     W, H = 630, 220
     vis_map = data.get("repo_visibility", {})
-    for proj in CONFIG["projects"]:
+    for p_idx, proj in enumerate(CONFIG["projects"]):
         col = proj["color"]
         vis = vis_map.get(proj["repo"], proj.get("fallback_visibility", "Public"))
-        used = f"{proj['name']} {vis} {proj['language']} " + " ".join(proj["description_lines"])
+        used = f"{proj['name']} {vis} {proj['language']} VIEW ↗ " + " ".join(proj["description_lines"])
 
         chips = []
         cx = 28 + measure_text(proj["language"], "Fragment Mono", 400, 11.5) + 46
@@ -2073,21 +2103,38 @@ def render_project_cards(data: Dict[str, Any]) -> None:
 
         lang_w = measure_text(proj["language"], "Fragment Mono", 400, 11.5) + 28
         vis_w = measure_text(vis, "Fragment Mono", 400, 11) + 22
+        defs = f"""
+        <clipPath id="prClip{p_idx}"><rect x="0" y="0" width="{W}" height="{H}" rx="18"/></clipPath>
+        <linearGradient id="prShine{p_idx}" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+          <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+        </linearGradient>
+        """
+        css = f"""
+        .prsw{{animation:prShineMove 6.2s ease-in-out infinite {p_idx * 0.8:.1f}s;}}
+        @keyframes prShineMove{{0%,62%{{transform:translateX(-220px);}}92%,100%{{transform:translateX({W + 180}px);}}}}
+        """
         body = f"""
-        <rect x="28" y="28" width="22" height="22" rx="6" fill="{DARK_TEXT}" fill-opacity="0.14"/>
-        {render_icon("github", 32, 32, 14, DARK_TEXT)}
-        <text x="60" y="47" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="22" fill="{DARK_TEXT}">{esc(proj["name"])}</text>
-        <rect x="{W - 28 - vis_w:.1f}" y="27" width="{vis_w:.1f}" height="24" rx="12" fill="{DARK_TEXT}" fill-opacity="0.14"/>
-        <text x="{W - 28 - vis_w / 2:.1f}" y="43" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="11" fill="{DARK_TEXT}">{esc(vis)}</text>
-        <text x="28" y="96" font-family="Bricolage Grotesque, sans-serif" font-weight="500" font-size="15.5" fill="{DARK_TEXT}" opacity="0.88">{esc(proj["description_lines"][0])}</text>
-        <text x="28" y="120" font-family="Bricolage Grotesque, sans-serif" font-weight="500" font-size="15.5" fill="{DARK_TEXT}" opacity="0.88">{esc(proj["description_lines"][1])}</text>
-        <line x1="28" y1="145" x2="{W - 28}" y2="145" stroke="{DARK_TEXT}" stroke-opacity="0.16" stroke-width="1"/>
-        <rect x="28" y="162" width="{lang_w:.1f}" height="28" rx="14" fill="{DARK_TEXT}"/>
-        <text x="{28 + lang_w / 2:.1f}" y="180" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="11.5" fill="{col}">{esc(proj["language"])}</text>
-        {''.join(chips)}
+        <g clip-path="url(#prClip{p_idx})">
+          <rect x="0" y="0" width="{W}" height="3" fill="#FFFFFF" opacity="0.28"/>
+          <rect x="28" y="28" width="22" height="22" rx="6" fill="{DARK_TEXT}" fill-opacity="0.14"/>
+          {render_icon("github", 32, 32, 14, DARK_TEXT)}
+          <text x="60" y="47" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="22" fill="{DARK_TEXT}">{esc(proj["name"])}</text>
+          <rect x="{W - 28 - vis_w:.1f}" y="27" width="{vis_w:.1f}" height="24" rx="12" fill="{DARK_TEXT}" fill-opacity="0.14"/>
+          <text x="{W - 28 - vis_w / 2:.1f}" y="43" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="11" fill="{DARK_TEXT}">{esc(vis)}</text>
+          <text x="28" y="96" font-family="Bricolage Grotesque, sans-serif" font-weight="500" font-size="15.5" fill="{DARK_TEXT}" opacity="0.88">{esc(proj["description_lines"][0])}</text>
+          <text x="28" y="120" font-family="Bricolage Grotesque, sans-serif" font-weight="500" font-size="15.5" fill="{DARK_TEXT}" opacity="0.88">{esc(proj["description_lines"][1])}</text>
+          <line x1="28" y1="145" x2="{W - 28}" y2="145" stroke="{DARK_TEXT}" stroke-opacity="0.16" stroke-width="1"/>
+          <rect x="28" y="162" width="{lang_w:.1f}" height="28" rx="14" fill="{DARK_TEXT}"/>
+          <text x="{28 + lang_w / 2:.1f}" y="180" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="11.5" fill="{col}">{esc(proj["language"])}</text>
+          {''.join(chips)}
+          <text x="{W - 28}" y="180" text-anchor="end" font-family="Fragment Mono, monospace" font-size="11" fill="{DARK_TEXT}" opacity="0.72">VIEW ↗</text>
+          <rect class="prsw" x="-160" y="0" width="130" height="{H}" fill="url(#prShine{p_idx})" transform="skewX(-20)"/>
+        </g>
         """
         svg = build_svg(
-            W, H, "", "", body, used,
+            W, H, defs, css, body, used,
             [("Bricolage Grotesque", 500), ("Bricolage Grotesque", 800), ("Fragment Mono", 400)],
             proj["name"],
             border=False, bg=col,
@@ -2101,14 +2148,16 @@ def render_project_cards(data: Dict[str, Any]) -> None:
 
 def render_social_buttons() -> None:
     W, H = 172, 74
-    for btn in CONFIG["social_buttons"]:
+    for b_idx, btn in enumerate(CONFIG["social_buttons"]):
         col = btn["color"]
         lbl = btn["label"]
-        css = """
-        .glow-bar{animation:glow 3s ease-in-out infinite;}
-        @keyframes glow{0%,100%{opacity:0.65;}50%{opacity:1;}}
+        css = f"""
+        .glow-bar{{animation:glow 3s ease-in-out infinite {b_idx * 0.25:.2f}s;}}
+        @keyframes glow{{0%,100%{{opacity:0.55;transform:scaleX(0.92);}}50%{{opacity:1;transform:scaleX(1);}}}}
+        .glow-bar{{transform-box:fill-box;transform-origin:center;}}
         """
         body = f"""
+        <rect x="14" y="1" width="{W - 28}" height="1.5" fill="{col}" opacity="0.28"/>
         {render_icon(btn["icon"], 18, 22, 24, col)}
         <text x="54" y="40" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="17" fill="{TEXT}">{esc(lbl)}</text>
         <rect class="glow-bar" x="18" y="61" width="{W - 36}" height="4" rx="2" fill="{col}"/>
