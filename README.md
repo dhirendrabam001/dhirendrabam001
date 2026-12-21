@@ -66,7 +66,10 @@
 <a href="https://github.com/dhirendrabam001/dhirendraportfolio"><img src="profile/cards/project-2.svg" width="49%" alt="Dhirendra Portfolio" /></a>
 <br />
 <a href="https://github.com/dhirendrabam001/Electronic-Shop-Website"><img src="profile/cards/project-3.svg" width="49%" alt="Electronic Shop Website" /></a>
-<a href="https://github.com/dhirendrabam001/Student-Xplorakodo-Portal"><img src="profile/cards/project-4.svg" width="49%" alt="XploraKōdo Student Portal" /></a>
+<a href="https://github.com/dhirendrabam001/Employee-Management-System"><img src="profile/cards/project-4.svg" width="49%" alt="Employee Management System" /></a>
+<br />
+<a href="https://github.com/dhirendrabam001/Job-Portal-2025"><img src="profile/cards/project-5.svg" width="49%" alt="Job Portal 2025" /></a>
+<a href="https://github.com/dhirendrabam001/Team-Activity-Tracker"><img src="profile/cards/project-6.svg" width="49%" alt="Team Activity Tracker" /></a>
 
 <br /><br />
 
