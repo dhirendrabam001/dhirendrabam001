@@ -954,13 +954,13 @@ def render_header(data: Dict[str, Any], avatar_uri: str, tiles: List[Tuple[int, 
     role_spans = []
     for i, r in enumerate(roles):
         cls = f"role r{i}"
-        rw = measure_text(r, "Fragment Mono", 400, 19)
+        rw = measure_text(r, "Fragment Mono", 400, 23)
         role_spans.append(
-            f'<text class="{cls}" x="{rx}" y="198" font-family="Fragment Mono, monospace" font-size="19" fill="{TANGERINE}">{esc(r)}</text>'
+            f'<text class="{cls}" x="{rx}" y="198" font-family="Fragment Mono, monospace" font-size="23" fill="{TANGERINE}">{esc(r)}</text>'
         )
         if i == 0 and STATIC:
             role_spans.append(
-                f'<rect x="{rx + rw + 6:.1f}" y="180" width="10" height="22" fill="{TANGERINE}"/>'
+                f'<rect x="{rx + rw + 6:.1f}" y="177" width="11" height="26" fill="{TANGERINE}"/>'
             )
 
     def fmt_num(n: int) -> str:
@@ -980,8 +980,8 @@ def render_header(data: Dict[str, Any], avatar_uri: str, tiles: List[Tuple[int, 
         stat_cards.append(
             f'<rect x="{sx}" y="316" width="{sw}" height="76" rx="12" fill="{BG_ELEV}" stroke="{BORDER}" stroke-width="1"/>'
             f'<rect x="{sx}" y="316" width="{sw}" height="3" rx="1.5" fill="{col}"/>'
-            f'<text x="{sx + 16}" y="346" font-family="Fragment Mono, monospace" font-size="10.5" fill="{MUTED}" letter-spacing="1">{esc(lbl)}</text>'
-            f'<text x="{sx + 16}" y="376" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="25" fill="{TEXT}">{esc(val)}</text>'
+            f'<text x="{sx + 16}" y="346" font-family="Fragment Mono, monospace" font-size="12.5" fill="{MUTED}" letter-spacing="0.8">{esc(lbl)}</text>'
+            f'<text x="{sx + 16}" y="380" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="30" fill="{TEXT}">{esc(val)}</text>'
         )
 
     # Tiny hand-drawn line icons for location, college, learning
@@ -996,8 +996,8 @@ def render_header(data: Dict[str, Any], avatar_uri: str, tiles: List[Tuple[int, 
     meta_svg = []
     for my, mtext, mp in meta_lines:
         meta_svg.append(
-            f'<g transform="translate({rx},{my - 13}) scale(0.68)"><path d="{mp}" fill="{MUTED}"/></g>'
-            f'<text x="{rx + 26}" y="{my}" font-family="Bricolage Grotesque, sans-serif" font-weight="500" font-size="15" fill="{MUTED}">{esc(mtext)}</text>'
+            f'<g transform="translate({rx},{my - 15}) scale(0.76)"><path d="{mp}" fill="{MUTED}"/></g>'
+            f'<text x="{rx + 28}" y="{my}" font-family="Bricolage Grotesque, sans-serif" font-weight="500" font-size="17" fill="{MUTED}">{esc(mtext)}</text>'
         )
 
     av_layer = (
@@ -1119,10 +1119,10 @@ def render_header(data: Dict[str, Any], avatar_uri: str, tiles: List[Tuple[int, 
     </g>
     {status_bubble}
     <!-- Right column -->
-    <text x="{rx}" y="78" font-family="Fragment Mono, monospace" font-size="15" fill="{SAGE}">~/github $ whoami</text>
+    <text x="{rx}" y="76" font-family="Fragment Mono, monospace" font-size="18" fill="{SAGE}">~/github $ whoami</text>
     <text x="{rx}" y="152" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="70" fill="{TEXT}">{esc(CONFIG["name"])}</text>
     {''.join(role_spans)}
-    <rect class="cursor" x="{rx + measure_text(roles[0], 'Fragment Mono', 400, 19) + 10 if not STATIC else rx - 999:.1f}" y="180" width="9" height="22" fill="{TANGERINE}"/>
+    <rect class="cursor" x="{rx + measure_text(roles[0], 'Fragment Mono', 400, 23) + 10 if not STATIC else rx - 999:.1f}" y="177" width="10" height="26" fill="{TANGERINE}"/>
     <line x1="{rx}" y1="212" x2="{W - 44}" y2="212" stroke="{BORDER}" stroke-width="1"/>
     {''.join(meta_svg)}
     {''.join(stat_cards)}
@@ -1164,11 +1164,11 @@ def render_about(avatar_uri: str) -> None:
     for q, a in pairs:
         for is_me, text in ((False, q), (True, a)):
             all_text += text + " " + timestamps[msg_idx] + " "
-            max_bw = 640
-            lines = wrap_text(text, "Bricolage Grotesque", 500, 16, max_bw - 38)
-            tw = max(measure_text(ln, "Bricolage Grotesque", 500, 16) for ln in lines)
-            bw = max(160, tw + 44)
-            bh = len(lines) * 24 + 22
+            max_bw = 760
+            lines = wrap_text(text, "Bricolage Grotesque", 500, 20, max_bw - 44)
+            tw = max(measure_text(ln, "Bricolage Grotesque", 500, 20) for ln in lines)
+            bw = max(180, tw + 48)
+            bh = len(lines) * 28 + 24
             bx = (W - pad - bw) if is_me else pad
             bg = TANGERINE if is_me else "#1E2025"
             fg = DARK_TEXT if is_me else TEXT
@@ -1197,10 +1197,10 @@ def render_about(avatar_uri: str) -> None:
             ts_x = (bx - 10) if is_me else (bx + bw + 10)
             ts_anchor = "end" if is_me else "start"
             text_els = "".join(
-                f'<text x="{bx + 22:.1f}" y="{y + 29 + li * 24}" font-family="Bricolage Grotesque, sans-serif" '
-                f'font-weight="500" font-size="16" fill="{fg}">{esc(ln)}</text>'
+                f'<text x="{bx + 24:.1f}" y="{y + 33 + li * 28}" font-family="Bricolage Grotesque, sans-serif" '
+                f'font-weight="500" font-size="20" fill="{fg}">{esc(ln)}</text>'
                 for li, ln in enumerate(lines)
-            ) + f'<text x="{ts_x:.1f}" y="{y + bh - 8}" text-anchor="{ts_anchor}" font-family="Fragment Mono, monospace" font-size="10" fill="{MUTED}" opacity="0.65">{timestamps[msg_idx]}</text>'
+            ) + f'<text x="{ts_x:.1f}" y="{y + bh - 8}" text-anchor="{ts_anchor}" font-family="Fragment Mono, monospace" font-size="12.5" fill="{MUTED}" opacity="0.72">{timestamps[msg_idx]}</text>'
             typing_x = bx + (bw - 56 if is_me else 0)
             dots = (
                 f'<g class="d{msg_idx}" opacity="0">'
@@ -1242,9 +1242,9 @@ def render_about(avatar_uri: str) -> None:
     <line x1="0" y1="75" x2="{W}" y2="75" stroke="{BORDER}" stroke-width="1"/>
     {mini_av}
     <circle cx="67" cy="52" r="5.5" fill="{SAGE}" stroke="{BG_ELEV}" stroke-width="2"/>
-    <text x="86" y="34" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="17" fill="{TEXT}">{esc(CONFIG["name"])}</text>
-    <text x="86" y="55" font-family="Fragment Mono, monospace" font-size="12" fill="{SAGE}">online · usually replies in a commit</text>
-    <text x="{W - 36}" y="44" text-anchor="end" font-family="Fragment Mono, monospace" font-size="12" fill="{MUTED}">~/about-chat</text>
+    <text x="86" y="34" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="21" fill="{TEXT}">{esc(CONFIG["name"])}</text>
+    <text x="86" y="57" font-family="Fragment Mono, monospace" font-size="14.5" fill="{SAGE}">online · usually replies in a commit</text>
+    <text x="{W - 36}" y="45" text-anchor="end" font-family="Fragment Mono, monospace" font-size="14.5" fill="{MUTED}">~/about-chat</text>
     {''.join(bubbles_svg)}
     """
     svg = build_svg(
@@ -1290,8 +1290,8 @@ def render_tech_stack() -> None:
         dur = 22.0 + r_idx * 4.0
 
         titles.append(
-            f'<text x="{cx}" y="128" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="13" fill="{col}" letter-spacing="2">{esc(ring["title"])}</text>'
-            f'<text x="{cx}" y="514" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="11" fill="{MUTED}">12 tools</text>'
+            f'<text x="{cx}" y="130" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="16" fill="{col}" letter-spacing="2">{esc(ring["title"])}</text>'
+            f'<text x="{cx}" y="514" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="14" fill="{MUTED}">12 tools</text>'
         )
         # Back and front elliptical guide arcs + ambient spotlight
         guides.append(
@@ -1361,9 +1361,9 @@ def render_tech_stack() -> None:
 
     # Compact legend strip at bottom showing all 36 names
     body = f"""
-    <text x="40" y="52" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="28" fill="{TEXT}">Tech Stack</text>
-    <text x="40" y="76" font-family="Fragment Mono, monospace" font-size="12" fill="{MUTED}">36 tools orbiting on three tilted 3D rings</text>
-    <text x="{W - 40}" y="54" text-anchor="end" font-family="Fragment Mono, monospace" font-size="12" fill="{TANGERINE}">~/stack --3d</text>
+    <text x="40" y="52" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="32" fill="{TEXT}">Tech Stack</text>
+    <text x="40" y="80" font-family="Fragment Mono, monospace" font-size="15.5" fill="{MUTED}">36 tools orbiting on three tilted 3D rings</text>
+    <text x="{W - 40}" y="54" text-anchor="end" font-family="Fragment Mono, monospace" font-size="15" fill="{TANGERINE}">~/stack --3d</text>
     {''.join(titles)}
     {''.join(back_layers)}
     {''.join(guides)}
@@ -1437,8 +1437,8 @@ def render_github_stats(data: Dict[str, Any]) -> None:
             f'<polygon points="{x + bw},{top_y} {x + bw + dx},{top_y + dy} {x + bw + dx},{base_y + dy} {x + bw},{base_y}" fill="{right_col}"/>'
             f'<polygon points="{x},{top_y} {x + dx},{top_y + dy} {x + bw + dx},{top_y + dy} {x + bw},{top_y}" fill="{top_col}"/>'
             f'</g>'
-            f'<text x="{x + bw / 2 + 5:.1f}" y="{top_y - 16}" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="11.5" fill="{TEXT}">{val}</text>'
-            f'<text x="{x + bw / 2:.1f}" y="{base_y + 24}" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="10.5" fill="{MUTED}">{lbl}</text>'
+            f'<text x="{x + bw / 2 + 5:.1f}" y="{top_y - 16}" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="13.5" fill="{TEXT}">{val}</text>'
+            f'<text x="{x + bw / 2:.1f}" y="{base_y + 26}" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="12.5" fill="{MUTED}">{lbl}</text>'
         )
 
     rank = compute_rank(data)
@@ -1468,8 +1468,8 @@ def render_github_stats(data: Dict[str, Any]) -> None:
     @keyframes barPulse{{0%,100%{{transform:scaleY(1);}}50%{{transform:scaleY(0.94);}}}}
     """
     body = f"""
-    <text x="32" y="48" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="24" fill="{TEXT}">GitHub Stats</text>
-    <text x="{W - 32}" y="46" text-anchor="end" font-family="Fragment Mono, monospace" font-size="11.5" fill="{TANGERINE}">~/stats</text>
+    <text x="32" y="50" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="28" fill="{TEXT}">GitHub Stats</text>
+    <text x="{W - 32}" y="48" text-anchor="end" font-family="Fragment Mono, monospace" font-size="14" fill="{TANGERINE}">~/stats</text>
     <line x1="32" y1="316" x2="404" y2="316" stroke="{BORDER}" stroke-width="1.4"/>
     {''.join(bars)}
     <!-- 3D Rank Coin -->
@@ -1480,8 +1480,8 @@ def render_github_stats(data: Dict[str, Any]) -> None:
       <circle cx="512" cy="206" r="52" fill="none" stroke="#8A5E14" stroke-width="2" stroke-dasharray="6 4"/>
       <text x="512" y="224" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="56" fill="#2A1C04">{esc(rank)}</text>
     </g>
-    <text x="512" y="302" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="11" fill="{BUTTER}" letter-spacing="2">RANK</text>
-    <text x="512" y="324" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="10.5" fill="{MUTED}">{data['account_years']:.1f} yrs on GitHub</text>
+    <text x="512" y="304" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="13.5" fill="{BUTTER}" letter-spacing="2">RANK</text>
+    <text x="512" y="328" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="12.5" fill="{MUTED}">{data['account_years']:.1f} yrs on GitHub</text>
     """
     svg = build_svg(
         W, H, defs, css, body, used + " yrs on GitHub",
@@ -1547,8 +1547,8 @@ def render_languages(data: Dict[str, Any]) -> None:
         bar_fill = max(8, bar_max * (lang["pct"] / 100.0))
         legend.append(
             f'<rect x="382" y="{ly}" width="12" height="12" rx="3.5" fill="{col}"/>'
-            f'<text x="404" y="{ly + 11}" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="14.5" fill="{TEXT}">{esc(lang["name"])}</text>'
-            f'<text x="{W - 36}" y="{ly + 11}" text-anchor="end" font-family="Fragment Mono, monospace" font-size="12.5" fill="{MUTED}">{lang["pct"]:.1f}%</text>'
+            f'<text x="404" y="{ly + 11}" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="17" fill="{TEXT}">{esc(lang["name"])}</text>'
+            f'<text x="{W - 36}" y="{ly + 11}" text-anchor="end" font-family="Fragment Mono, monospace" font-size="15" fill="{MUTED}">{lang["pct"]:.1f}%</text>'
             f'<rect x="382" y="{ly + 20}" width="{bar_max}" height="4" rx="2" fill="#1E2026"/>'
             f'<rect x="382" y="{ly + 20}" width="{bar_fill:.1f}" height="4" rx="2" fill="{col}"/>'
         )
@@ -1558,8 +1558,8 @@ def render_languages(data: Dict[str, Any]) -> None:
     @keyframes lift{0%,100%{transform:translateY(0);}45%,60%{transform:translateY(-11px);}}
     """
     body = f"""
-    <text x="32" y="48" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="24" fill="{TEXT}">Most Used Languages</text>
-    <text x="{W - 32}" y="46" text-anchor="end" font-family="Fragment Mono, monospace" font-size="11.5" fill="{BUTTER}">~/langs</text>
+    <text x="32" y="50" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="28" fill="{TEXT}">Most Used Languages</text>
+    <text x="{W - 32}" y="48" text-anchor="end" font-family="Fragment Mono, monospace" font-size="14" fill="{BUTTER}">~/langs</text>
     <ellipse cx="{cx}" cy="{cy + depth + 10}" rx="{rx + 4}" ry="{ry}" fill="#000000" opacity="0.4"/>
     {''.join(walls)}
     {''.join(tops)}
@@ -1613,9 +1613,9 @@ def render_streak(data: Dict[str, Any]) -> None:
     body = f"""
     <circle cx="640" cy="116" r="120" fill="url(#streakGlow)"/>
     <!-- Left: Total Contributions -->
-    <text x="230" y="76" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="12" fill="{MUTED}" letter-spacing="1.5">TOTAL CONTRIBUTIONS</text>
+    <text x="230" y="76" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="15" fill="{MUTED}" letter-spacing="1.2">TOTAL CONTRIBUTIONS</text>
     <text x="230" y="138" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="58" fill="{TEXT}">{total:,}</text>
-    <text x="230" y="176" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="12" fill="{SAGE}">{esc(total_range)}</text>
+    <text x="230" y="178" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="14.5" fill="{SAGE}">{esc(total_range)}</text>
     <line x1="436" y1="42" x2="436" y2="198" stroke="{BORDER}" stroke-width="1"/>
     <!-- Center: Current Streak + Flame + Sparks + Ring -->
     <circle cx="640" cy="116" r="{ring_r}" fill="none" stroke="{BORDER}" stroke-width="8"/>
@@ -1629,12 +1629,12 @@ def render_streak(data: Dict[str, Any]) -> None:
       <path d="M640 70 C646 78, 649 83, 647 91 C645 96, 642 97, 640 97 C638 97, 635 96, 633 91 C631 83, 635 77, 640 70 Z" fill="{BUTTER}"/>
     </g>
     <text x="640" y="142" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="44" fill="{TANGERINE}">{cur}</text>
-    <text x="640" y="204" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="11.5" fill="{TEXT}" letter-spacing="1.5">CURRENT STREAK · {esc(cur_range)}</text>
+    <text x="640" y="206" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="13.5" fill="{TEXT}" letter-spacing="1.2">CURRENT STREAK · {esc(cur_range)}</text>
     <line x1="844" y1="42" x2="844" y2="198" stroke="{BORDER}" stroke-width="1"/>
     <!-- Right: Longest Streak -->
-    <text x="1050" y="76" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="12" fill="{MUTED}" letter-spacing="1.5">LONGEST STREAK</text>
+    <text x="1050" y="76" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="15" fill="{MUTED}" letter-spacing="1.2">LONGEST STREAK</text>
     <text x="1050" y="138" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="58" fill="{BUTTER}">{best}</text>
-    <text x="1050" y="176" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="12" fill="{MUTED}">{esc(best_range)}</text>
+    <text x="1050" y="178" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="14.5" fill="{MUTED}">{esc(best_range)}</text>
     """
     svg = build_svg(
         W, H, defs, css, body, used,
@@ -1677,7 +1677,7 @@ def render_contribution_tetris(data: Dict[str, Any]) -> None:
                 last_month = m
                 mname = dt.date.fromisoformat(week[0]["date"]).strftime("%b")
                 month_labels.append(
-                    f'<text x="{ox + wc * step:.1f}" y="{oy - 12}" font-family="Fragment Mono, monospace" font-size="11" fill="{MUTED}">{mname}</text>'
+                    f'<text x="{ox + wc * step:.1f}" y="{oy - 12}" font-family="Fragment Mono, monospace" font-size="13.5" fill="{MUTED}">{mname}</text>'
                 )
                 used += mname + " "
         for r, d in enumerate(week):
@@ -1704,27 +1704,27 @@ def render_contribution_tetris(data: Dict[str, Any]) -> None:
                 )
 
     day_labels = "".join(
-        f'<text x="{ox - 14}" y="{oy + r * step + 13}" text-anchor="end" font-family="Fragment Mono, monospace" font-size="10.5" fill="{MUTED}">{lbl}</text>'
+        f'<text x="{ox - 14}" y="{oy + r * step + 13}" text-anchor="end" font-family="Fragment Mono, monospace" font-size="13" fill="{MUTED}">{lbl}</text>'
         for r, lbl in [(1, "Mon"), (3, "Wed"), (5, "Fri")]
     )
 
     # Busiest peak pill placed cleanly in the top header bar (zero overlap with month labels)
     tip_text = f"Peak: {busiest['count']} on {busiest['date']}"
     used += tip_text + " "
-    tip_w = measure_text(tip_text, "Fragment Mono", 400, 11) + 28
+    tip_w = measure_text(tip_text, "Fragment Mono", 400, 13.5) + 32
     tooltip = (
         f'<g>'
-        f'<rect x="{W - 180 - tip_w:.1f}" y="26" width="{tip_w:.1f}" height="26" rx="13" fill="#1E2025" stroke="{TANGERINE}" stroke-width="1"/>'
-        f'<text x="{W - 180 - tip_w / 2:.1f}" y="43" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="11" fill="{TEXT}">{esc(tip_text)}</text>'
+        f'<rect x="{W - 210 - tip_w:.1f}" y="26" width="{tip_w:.1f}" height="28" rx="14" fill="#1E2025" stroke="{TANGERINE}" stroke-width="1"/>'
+        f'<text x="{W - 210 - tip_w / 2:.1f}" y="45" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="13.5" fill="{TEXT}">{esc(tip_text)}</text>'
         f'</g>'
     )
 
     # Less -> More legend
     leg_x = W - 210
-    legend = f'<text x="{leg_x - 8}" y="328" text-anchor="end" font-family="Fragment Mono, monospace" font-size="11" fill="{MUTED}">Less</text>'
+    legend = f'<text x="{leg_x - 8}" y="330" text-anchor="end" font-family="Fragment Mono, monospace" font-size="13.5" fill="{MUTED}">Less</text>'
     for i, hc in enumerate(HEAT):
-        legend += f'<rect x="{leg_x + i * 20}" y="316" width="14" height="14" rx="3" fill="{hc}"/>'
-    legend += f'<text x="{leg_x + len(HEAT) * 20 + 6}" y="328" font-family="Fragment Mono, monospace" font-size="11" fill="{MUTED}">More</text>'
+        legend += f'<rect x="{leg_x + i * 20}" y="317" width="14" height="14" rx="3" fill="{hc}"/>'
+    legend += f'<text x="{leg_x + len(HEAT) * 20 + 6}" y="330" font-family="Fragment Mono, monospace" font-size="13.5" fill="{MUTED}">More</text>'
 
     # Gantry crane riding rail above grid
     rail_y = 82
@@ -1756,8 +1756,8 @@ def render_contribution_tetris(data: Dict[str, Any]) -> None:
     @keyframes swp{{0%,55%{{transform:translateX(-160px);opacity:0;}}60%{{opacity:1;}}76%{{transform:translateX({W}px);opacity:0;}}100%{{opacity:0;}}}}
     """
     body = f"""
-    <text x="36" y="46" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="24" fill="{TEXT}">Contribution Tetris</text>
-    <text x="{W - 36}" y="44" text-anchor="end" font-family="Fragment Mono, monospace" font-size="11.5" fill="{SAGE}">~/tetris · 53×7</text>
+    <text x="36" y="48" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="32" fill="{TEXT}">Contribution Tetris</text>
+    <text x="{W - 36}" y="46" text-anchor="end" font-family="Fragment Mono, monospace" font-size="14.5" fill="{SAGE}">~/tetris · 53×7</text>
     <!-- Crane rail -->
     <line x1="{ox - 8}" y1="{rail_y}" x2="{ox + grid_w + 8:.1f}" y2="{rail_y}" stroke="#3B4048" stroke-width="4" stroke-linecap="round"/>
     <g class="crane">
@@ -1772,7 +1772,7 @@ def render_contribution_tetris(data: Dict[str, Any]) -> None:
     <rect class="sweep" x="0" y="{oy}" width="140" height="{7 * step:.1f}" fill="url(#sweepG)"/>
     {tooltip}
     {legend}
-    <text x="{ox}" y="328" font-family="Fragment Mono, monospace" font-size="11" fill="{MUTED}">{"Sample data — set GITHUB_TOKEN for live grid" if data["calendar_is_sample"] else "Live 53-week GitHub contribution grid"}</text>
+    <text x="{ox}" y="330" font-family="Fragment Mono, monospace" font-size="13.5" fill="{MUTED}">{"Sample data — set GITHUB_TOKEN for live grid" if data["calendar_is_sample"] else "Live 53-week GitHub contribution grid"}</text>
     """
     svg = build_svg(
         W, H, defs, css, body,
@@ -1854,20 +1854,20 @@ def render_contribution_activity(data: Dict[str, Any]) -> None:
         else f'<circle cx="{px_pk:.1f}" cy="{py_pk:.1f}" r="13" fill="{TANGERINE}" fill-opacity="0.28"/><circle cx="{px_pk:.1f}" cy="{py_pk:.1f}" r="6" fill="{TEXT}" stroke="{TANGERINE}" stroke-width="2.5"/>'
     )
     body = f"""
-    <text x="36" y="48" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="24" fill="{TEXT}">Contribution Activity</text>
-    <text x="36" y="72" font-family="Fragment Mono, monospace" font-size="12" fill="{MUTED}">Last 60 days · 3D extruded ribbon</text>
-    <text x="{W - 36}" y="48" text-anchor="end" font-family="Fragment Mono, monospace" font-size="11.5" fill="{TANGERINE}">~/activity</text>
+    <text x="36" y="50" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="32" fill="{TEXT}">Contribution Activity</text>
+    <text x="36" y="78" font-family="Fragment Mono, monospace" font-size="15.5" fill="{MUTED}">Last 60 days · 3D extruded ribbon</text>
+    <text x="{W - 36}" y="50" text-anchor="end" font-family="Fragment Mono, monospace" font-size="14.5" fill="{TANGERINE}">~/activity</text>
     {''.join(grid)}
     {''.join(roofs)}
     <path d="{front_d}" fill="url(#ribFront)"/>
     <path d="{ridge_d}" fill="none" stroke="{BUTTER}" stroke-width="2"/>
     {rider}
-    <g transform="translate({min(W - 220, max(60, px_pk - 68)):.1f},{max(78, py_pk - 58):.1f})">
-      <rect width="144" height="24" rx="6" fill="#1E2025" stroke="{BUTTER}" stroke-width="1"/>
-      <text x="72" y="16" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="10.5" fill="{TEXT}">{esc(pk_lbl)}</text>
+    <g transform="translate({min(W - 230, max(60, px_pk - 80)):.1f},{max(78, py_pk - 58):.1f})">
+      <rect width="166" height="28" rx="7" fill="#1E2025" stroke="{BUTTER}" stroke-width="1"/>
+      <text x="83" y="19" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="13" fill="{TEXT}">{esc(pk_lbl)}</text>
     </g>
-    <text x="{x0}" y="328" font-family="Fragment Mono, monospace" font-size="11" fill="{MUTED}">{last60[0]['date']}</text>
-    <text x="{x1}" y="328" text-anchor="end" font-family="Fragment Mono, monospace" font-size="11" fill="{MUTED}">{last60[-1]['date']}</text>
+    <text x="{x0}" y="330" font-family="Fragment Mono, monospace" font-size="14" fill="{MUTED}">{last60[0]['date']}</text>
+    <text x="{x1}" y="330" text-anchor="end" font-family="Fragment Mono, monospace" font-size="14" fill="{MUTED}">{last60[-1]['date']}</text>
     """
     svg = build_svg(
         W, H, defs, "", body, used + " · 3D extruded ribbon",
@@ -1939,8 +1939,8 @@ def render_trophy_cabinet(data: Dict[str, Any]) -> None:
             f'<ellipse cx="{cx:.1f}" cy="234" rx="46" ry="10" fill="#23262C" stroke="{BORDER}"/>'
             f'<rect x="{cx - 46:.1f}" y="234" width="92" height="16" fill="#1A1C21"/>'
             f'<ellipse cx="{cx:.1f}" cy="250" rx="46" ry="10" fill="#15171B" stroke="{BORDER}"/>'
-            f'<text x="{cx:.1f}" y="274" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="14" fill="{TEXT}">{esc(label)}</text>'
-            f'<text x="{cx:.1f}" y="294" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="11.5" fill="{acc}">{val_str} · {tier}</text>'
+            f'<text x="{cx:.1f}" y="276" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="17" fill="{TEXT}">{esc(label)}</text>'
+            f'<text x="{cx:.1f}" y="297" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="13.5" fill="{acc}">{val_str} · {tier}</text>'
             f'<rect x="{cx - 42:.1f}" y="306" width="84" height="5" rx="2.5" fill="#1E2026"/>'
             f'<rect x="{cx - 42:.1f}" y="306" width="{max(6, 84 * min(1, prog)):.1f}" height="5" rx="2.5" fill="{acc}"/>'
         )
@@ -1950,8 +1950,8 @@ def render_trophy_cabinet(data: Dict[str, Any]) -> None:
     @keyframes tf{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
     """
     body = f"""
-    <text x="36" y="48" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="24" fill="{TEXT}">Trophy Cabinet</text>
-    <text x="{W - 36}" y="46" text-anchor="end" font-family="Fragment Mono, monospace" font-size="11.5" fill="{BUTTER}">~/trophies</text>
+    <text x="36" y="50" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="32" fill="{TEXT}">Trophy Cabinet</text>
+    <text x="{W - 36}" y="48" text-anchor="end" font-family="Fragment Mono, monospace" font-size="14.5" fill="{BUTTER}">~/trophies</text>
     {''.join(trophies)}
     """
     svg = build_svg(
@@ -2016,10 +2016,10 @@ def render_achievements(data: Dict[str, Any]) -> None:
     @keyframes hflip{0%,75%,100%{transform:scaleX(1);}85%{transform:scaleX(0.18);}92%{transform:scaleX(1);}}
     """
     body = f"""
-    <text x="36" y="48" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="24" fill="{TEXT}">GitHub Achievements</text>
-    <text x="{W - 36}" y="46" text-anchor="end" font-family="Fragment Mono, monospace" font-size="11.5" fill="{BLUSH}">~/achievements</text>
+    <text x="36" y="50" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="32" fill="{TEXT}">GitHub Achievements</text>
+    <text x="{W - 36}" y="48" text-anchor="end" font-family="Fragment Mono, monospace" font-size="14.5" fill="{BLUSH}">~/achievements</text>
     {''.join(items)}
-    <text x="{W / 2:.1f}" y="294" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="11" fill="{MUTED}">{esc(note)}</text>
+    <text x="{W / 2:.1f}" y="296" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="14" fill="{MUTED}">{esc(note)}</text>
     """
     svg = build_svg(
         W, H, "", css, body, used,
@@ -2061,10 +2061,10 @@ def render_competitive_cards() -> None:
           {watermark}
           <rect x="28" y="28" width="46" height="46" rx="12" fill="{DARK_TEXT}" fill-opacity="0.12"/>
           {render_icon(card["icon"], 39, 39, 24, DARK_TEXT)}
-          <text x="90" y="50" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="26" fill="{DARK_TEXT}">{esc(card["name"])}</text>
-          <text x="90" y="72" font-family="Fragment Mono, monospace" font-size="12" fill="{DARK_TEXT}" opacity="0.72">{esc(subtitle)}</text>
-          <text x="32" y="128" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="20" fill="{DARK_TEXT}">{esc(headline)}</text>
-          <text x="{W - 32}" y="128" text-anchor="end" font-family="Fragment Mono, monospace" font-size="11.5" fill="{DARK_TEXT}" opacity="0.78">{esc(badge)}</text>
+          <text x="90" y="50" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="28" fill="{DARK_TEXT}">{esc(card["name"])}</text>
+          <text x="90" y="74" font-family="Fragment Mono, monospace" font-size="14" fill="{DARK_TEXT}" opacity="0.78">{esc(subtitle)}</text>
+          <text x="32" y="130" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="22" fill="{DARK_TEXT}">{esc(headline)}</text>
+          <text x="{W - 32}" y="130" text-anchor="end" font-family="Fragment Mono, monospace" font-size="13.5" fill="{DARK_TEXT}" opacity="0.82">{esc(badge)}</text>
           <rect x="32" y="150" width="{W - 64}" height="8" rx="4" fill="{DARK_TEXT}" fill-opacity="0.16"/>
           <rect x="32" y="150" width="{(W - 64) * prog_w:.1f}" height="8" rx="4" fill="{DARK_TEXT}"/>
           <rect class="sw" x="-160" y="0" width="120" height="{H}" fill="url(#shine{idx})" transform="skewX(-20)"/>
@@ -2120,16 +2120,16 @@ def render_project_cards(data: Dict[str, Any]) -> None:
           <rect x="0" y="0" width="{W}" height="3" fill="#FFFFFF" opacity="0.28"/>
           <rect x="28" y="28" width="22" height="22" rx="6" fill="{DARK_TEXT}" fill-opacity="0.14"/>
           {render_icon("github", 32, 32, 14, DARK_TEXT)}
-          <text x="60" y="47" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="22" fill="{DARK_TEXT}">{esc(proj["name"])}</text>
-          <rect x="{W - 28 - vis_w:.1f}" y="27" width="{vis_w:.1f}" height="24" rx="12" fill="{DARK_TEXT}" fill-opacity="0.14"/>
-          <text x="{W - 28 - vis_w / 2:.1f}" y="43" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="11" fill="{DARK_TEXT}">{esc(vis)}</text>
-          <text x="28" y="96" font-family="Bricolage Grotesque, sans-serif" font-weight="500" font-size="15.5" fill="{DARK_TEXT}" opacity="0.88">{esc(proj["description_lines"][0])}</text>
-          <text x="28" y="120" font-family="Bricolage Grotesque, sans-serif" font-weight="500" font-size="15.5" fill="{DARK_TEXT}" opacity="0.88">{esc(proj["description_lines"][1])}</text>
-          <line x1="28" y1="145" x2="{W - 28}" y2="145" stroke="{DARK_TEXT}" stroke-opacity="0.16" stroke-width="1"/>
-          <rect x="28" y="162" width="{lang_w:.1f}" height="28" rx="14" fill="{DARK_TEXT}"/>
-          <text x="{28 + lang_w / 2:.1f}" y="180" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="11.5" fill="{col}">{esc(proj["language"])}</text>
+          <text x="60" y="48" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="25" fill="{DARK_TEXT}">{esc(proj["name"])}</text>
+          <rect x="{W - 28 - vis_w:.1f}" y="26" width="{vis_w:.1f}" height="26" rx="13" fill="{DARK_TEXT}" fill-opacity="0.14"/>
+          <text x="{W - 28 - vis_w / 2:.1f}" y="44" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="12.5" fill="{DARK_TEXT}">{esc(vis)}</text>
+          <text x="28" y="96" font-family="Bricolage Grotesque, sans-serif" font-weight="500" font-size="18" fill="{DARK_TEXT}" opacity="0.90">{esc(proj["description_lines"][0])}</text>
+          <text x="28" y="122" font-family="Bricolage Grotesque, sans-serif" font-weight="500" font-size="18" fill="{DARK_TEXT}" opacity="0.90">{esc(proj["description_lines"][1])}</text>
+          <line x1="28" y1="146" x2="{W - 28}" y2="146" stroke="{DARK_TEXT}" stroke-opacity="0.16" stroke-width="1"/>
+          <rect x="28" y="162" width="{lang_w:.1f}" height="30" rx="15" fill="{DARK_TEXT}"/>
+          <text x="{28 + lang_w / 2:.1f}" y="182" text-anchor="middle" font-family="Fragment Mono, monospace" font-size="13" fill="{col}">{esc(proj["language"])}</text>
           {''.join(chips)}
-          <text x="{W - 28}" y="180" text-anchor="end" font-family="Fragment Mono, monospace" font-size="11" fill="{DARK_TEXT}" opacity="0.72">VIEW ↗</text>
+          <text x="{W - 28}" y="181" text-anchor="end" font-family="Fragment Mono, monospace" font-size="13" fill="{DARK_TEXT}" opacity="0.78">VIEW ↗</text>
           <rect class="prsw" x="-160" y="0" width="130" height="{H}" fill="url(#prShine{p_idx})" transform="skewX(-20)"/>
         </g>
         """
@@ -2159,7 +2159,7 @@ def render_social_buttons() -> None:
         body = f"""
         <rect x="14" y="1" width="{W - 28}" height="1.5" fill="{col}" opacity="0.28"/>
         {render_icon(btn["icon"], 18, 22, 24, col)}
-        <text x="54" y="40" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="17" fill="{TEXT}">{esc(lbl)}</text>
+        <text x="54" y="42" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="19" fill="{TEXT}">{esc(lbl)}</text>
         <rect class="glow-bar" x="18" y="61" width="{W - 36}" height="4" rx="2" fill="{col}"/>
         """
         svg = build_svg(
@@ -2174,22 +2174,22 @@ def render_social_buttons() -> None:
 def render_footer() -> None:
     W, H = 1280, 86
     msg = CONFIG["footer_text"]
-    tw = measure_text(msg, "Fragment Mono", 400, 17)
+    tw = measure_text(msg, "Fragment Mono", 400, 22)
     x_start = (W - tw) / 2.0
-    defs = f'<clipPath id="typeClip"><rect class="type-mask" x="{x_start:.1f}" y="20" width="{tw + 12:.1f}" height="46"/></clipPath>'
+    defs = f'<clipPath id="typeClip"><rect class="type-mask" x="{x_start:.1f}" y="18" width="{tw + 14:.1f}" height="50"/></clipPath>'
     css = f"""
     .type-mask{{animation:typeReveal 7s steps({len(msg)},end) infinite;}}
     @keyframes typeReveal{{
-      0%,58%{{width:{tw + 8:.1f}px;}}
+      0%,58%{{width:{tw + 10:.1f}px;}}
       72%{{width:0px;}}
-      94%,100%{{width:{tw + 8:.1f}px;}}
+      94%,100%{{width:{tw + 10:.1f}px;}}
     }}
     .fcur{{animation:fblink 0.9s steps(1) infinite;}}
     @keyframes fblink{{0%,49%{{opacity:1;}}50%,100%{{opacity:0;}}}}
     """
     body = f"""
-    <text x="{x_start:.1f}" y="49" font-family="Fragment Mono, monospace" font-size="17" fill="{TEXT}" clip-path="url(#typeClip)">{esc(msg)}</text>
-    <rect class="fcur" x="{x_start + tw + 6:.1f}" y="33" width="9" height="20" fill="{TANGERINE}"/>
+    <text x="{x_start:.1f}" y="51" font-family="Fragment Mono, monospace" font-size="22" fill="{TEXT}" clip-path="url(#typeClip)">{esc(msg)}</text>
+    <rect class="fcur" x="{x_start + tw + 7:.1f}" y="31" width="10" height="25" fill="{TANGERINE}"/>
     """
     svg = build_svg(
         W, H, defs, css, body, msg,
